@@ -4,7 +4,7 @@
 
 학번 20220672 · Java 25 · Spring Boot 4.1.1 · MySQL 8
 
-[7주차](#week7) · [9주차](#week9) · [10주차](#week10) · [11주차](#week11) · [12주차](#week12) · [실행 방법](#실행-방법)
+[7주차](#week7) · [9주차](#week9) · [10주차](#week10) · [11주차](#week11) · [12주차](#week12) · [13주차](#week13) · [실행 방법](#실행-방법)
 
 ## 1~2주차 - 개발 환경 설정
 
@@ -125,6 +125,18 @@ Postman에서는 Authorization을 Basic Auth로 설정하고 가입한 계정으
 게시판에 `실시간 연결 안 됨`이 떴는데, VS Code에서 Maven 의존성을 다시 불러오고 서버를 재시작하니 연결됐다.
 
 알림 코드는 [RealtimeNotifier.java](src/main/java/com/example/demo/model/service/RealtimeNotifier.java), 화면 쪽은 [realtime.js](src/main/resources/static/js/realtime.js)에 있다.
+
+<a id="week13"></a>
+
+## 13주차 - 동시성 제어와 선착순 신청
+
+- `POST /api/enrollments`에 모집글 번호를 보내서 신청할 수 있게 했다. 이미 신청했거나 정원이 찬 글에는 `409`로 응답한다.
+- 여러 명이 한꺼번에 신청했을 때 정원을 넘지 않도록 모집글을 `FOR UPDATE`로 읽었다. 같은 회원이 같은 글에 두 번 신청하는 건 DB의 `UNIQUE` 제약으로 막았다.
+- F와 G를 같이 신청하는 연습문제에서는 요청마다 순서가 달라도 `TreeSet`으로 모집글 번호를 정렬한 뒤 잠갔다.
+
+`/rush.html`에서 30명이 동시에 신청했을 때 정원 1명인 D에 1명, 정원 5명인 E에 5명이 들어갔다. `user01`로 E에 5번 보냈을 때는 1번만 신청됐다. F와 G는 짝수 번째 요청의 순서를 거꾸로 보내도 두 글 모두 30명이 들어갔다.
+
+MySQL에서 신청 인원과 실제 신청 건수가 같은지 확인했다. 실험을 끝낸 뒤에는 13주차 실습 SQL의 ④를 실행해서 D·E·F·G를 다시 0명으로 돌려놨다.
 
 ## 실행 방법
 
