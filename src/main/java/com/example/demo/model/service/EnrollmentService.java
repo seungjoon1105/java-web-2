@@ -1,8 +1,10 @@
 package com.example.demo.model.service;
 
 import java.time.LocalDateTime; import java.util.Collection; import java.util.List;
+import java.util.TreeSet;
 import org.springframework.beans.factory.annotation.Autowired; import org.springframework.stereotype.Service;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.server.ResponseStatusException;
@@ -59,9 +61,14 @@ public class EnrollmentService {
         }
         Member member = memberRepository.findByUsername(username)
                 .orElseThrow(() -> new IllegalStateException("회원이 존재하지 않습니다."));
-        for (Long postId : postIds) {
-            Post post = postRepository.findById(postId)
+        // [13주차] 연습문제 : 모집글 번호 순으로 잠근다.
+        TreeSet<Long> orderedPostIds = new TreeSet<>(postIds);
+        for (Long postId : orderedPostIds) {
+            Post post = postRepository.findByIdForUpdate(postId) // [13주차] 단계 3 : 잠그고 읽는다
                     .orElseThrow(() -> new IllegalStateException("삭제된 모집글이 바구니에 있습니다."));
+            if (!post.isRecruit()) { // [13주차] 단계 1 : API 요청도 모집글인지 검사한다
+                throw new IllegalStateException("모집글이 아닙니다 : " + post.getTitle());
+            }
             if (enrollmentRepository.existsByMemberAndPost(member, post)) {
                 throw new IllegalStateException("이미 신청한 모집글입니다 : " + post.getTitle());
             }
@@ -72,7 +79,11 @@ public class EnrollmentService {
             enrollment.setMember(member);
             enrollment.setPost(post);
             enrollment.setCreatedAt(LocalDateTime.now());
-            enrollmentRepository.save(enrollment); // ① INSERT 신청 내역
+            try {
+                enrollmentRepository.save(enrollment); // ① INSERT 신청 내역
+            } catch (DataIntegrityViolationException e) { // [13주차] 단계 4 : UNIQUE 위반
+                throw new IllegalStateException("이미 신청한 모집글입니다 : " + post.getTitle());
+            }
             post.setAppliedCount(post.getAppliedCount() + 1);
             postRepository.save(post); // ② UPDATE 신청 인원 + 1 (남은 자리- 1)
             eventPublisher.publishEvent(SeatMessage.from(post));
@@ -83,6 +94,6 @@ public class EnrollmentService {
                                 + post.getAppliedCount() + "/" + post.getCapacity() + ")", post.getId()));
             }
         }
-        return postIds.size();
+        return orderedPostIds.size();
     }
 }

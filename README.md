@@ -4,7 +4,7 @@
 
 학번 20220672 · Java 25 · Spring Boot 4.1.1 · MySQL 8
 
-[7주차](#week7) · [9주차](#week9) · [10주차](#week10) · [11주차](#week11) · [12주차](#week12) · [실행 방법](#실행-방법)
+[7주차](#week7) · [9주차](#week9) · [10주차](#week10) · [11주차](#week11) · [12주차](#week12) · [13주차](#week13) · [실행 방법](#실행-방법)
 
 ## 1~2주차 - 개발 환경 설정
 
@@ -125,6 +125,15 @@ Postman에서는 Authorization을 Basic Auth로 설정하고 가입한 계정으
 게시판에 `실시간 연결 안 됨`이 떴는데, VS Code에서 Maven 의존성을 다시 불러오고 서버를 재시작하니 연결됐다.
 
 알림 코드는 [RealtimeNotifier.java](src/main/java/com/example/demo/model/service/RealtimeNotifier.java), 화면 쪽은 [realtime.js](src/main/resources/static/js/realtime.js)에 있다.
+
+<a id="week13"></a>
+
+## 13주차 - 동시성 제어와 선착순 신청
+
+- `POST /api/enrollments?postIds=모집글번호`로 신청한다. Basic 인증을 사용하고, 이미 신청했거나 정원이 찼거나 모집글이 아니면 409로 응답한다.
+- 모집글을 `FOR UPDATE`로 읽어서 한 명씩 정원을 확인한다. 같은 회원이 같은 모집글에 동시에 신청해도 DB의 `UNIQUE` 제약 때문에 한 건만 저장된다.
+- F와 G처럼 모집글을 여러 개 함께 신청할 때는 `TreeSet`으로 번호 순서대로 잠근다.
+- [13주차_동시성테스트.sql](13주차_동시성테스트.sql)의 ①·②로 실험 데이터를 넣고, 로그인 후 `/rush.html`에서 동시 신청을 보낸다. ③으로 정원과 실제 신청 수를 확인하고, 실험을 다시 할 때는 ④로 초기화한다. ⑤로 중복 방지 인덱스를 확인한다.
 
 ## 실행 방법
 
