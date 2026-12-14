@@ -45,11 +45,15 @@ INSERT INTO testdb (id, name) VALUES (1, '홍길동');
 | MANAGER | 가능 | 가능 | 403 |
 | ADMIN | 가능 | 가능 | 가능 |
 
-관리자 계정은 먼저 회원가입하고 MySQL에서 권한을 바꾼다. 이미 로그인한 상태면 로그아웃하고 다시 로그인.
+관리자 계정은 먼저 회원가입하고 MySQL에서 권한을 바꾼다.
 
 ```sql
 UPDATE member SET role = 'ADMIN' WHERE username = 'admin';
 ```
+
+### 막혔던 부분
+
+- **DB에서 관리자 권한으로 바꿨는데 메뉴가 안 나옴** — DB의 권한은 `ADMIN`으로 바뀌었지만 로그인할 때 받아온 세션 권한은 `ROLE_USER`로 남아 있었다. 로그아웃하고 다시 로그인하니 내 정보의 권한이 `ROLE_ADMIN`으로 바뀌고 관리자 메뉴가 보였다.
 
 <a id="week7"></a>
 
@@ -69,7 +73,12 @@ UPDATE member SET role = 'ADMIN' WHERE username = 'admin';
 | `PATCH /api/admin/members/{id}/role` | 권한 변경 |
 | `DELETE /api/admin/members/{id}` | 회원 삭제 |
 
-Postman에서는 Authorization을 Basic Auth로 설정하고 가입한 계정으로 요청했다. 로그인 정보 없이 `/api/me`를 요청하면 401, 일반 회원으로 관리자 API를 요청하면 403. 권한을 바꿀 때는 요청 본문에 `{"role":"ADMIN"}`을 넣는다.
+권한을 바꿀 때는 요청 본문에 `{"role":"ADMIN"}`을 넣는다.
+
+### 막혔던 부분
+
+- **Postman에서 `/api/me`를 불렀는데 응답 본문에 로그인 화면이 나옴** — 실습 중간에는 인증 없이 요청하면 서버가 `302`로 로그인 페이지에 보냈다. Postman이 그 주소를 따라가면서 최종 응답이 `200`과 로그인 HTML로 보였다. `SecurityConfig`에서 인증 없는 API 요청에 `401`을 반환하도록 설정한 뒤, No Auth 요청은 `401`, Basic Auth로 로그인한 요청은 `200`과 회원 정보 JSON이 나오는지 확인했다.
+- **일반 회원으로 관리자 API를 호출하면 `403`이 뜸** — 계정 인증은 됐지만 관리자 권한이 없었다. 같은 요청을 관리자 계정으로 보내 회원 목록이 나오는 걸 확인했다.
 
 <a id="week9"></a>
 
