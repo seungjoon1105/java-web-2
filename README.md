@@ -4,7 +4,7 @@
 
 학번 20220672 · Java 25 · Spring Boot 4.1.1 · MySQL 8
 
-[주차별 코드 위치](#주차별-코드-위치) · [6주차](#week6) · [7주차](#week7) · [9주차](#week9) · [10주차](#week10) · [11주차](#week11) · [12주차](#week12) · [13주차](#week13) · [실행 방법](#실행-방법)
+[주차별 코드 위치](#주차별-코드-위치) · [1~2주차](#week1-2) · [3주차](#week3) · [4주차](#week4) · [5주차](#week5) · [6주차](#week6) · [7주차](#week7) · [9주차](#week9) · [10주차](#week10) · [11주차](#week11) · [12주차](#week12) · [13주차](#week13) · [실행 방법](#실행-방법)
 
 ## 주차별 코드 위치
 
@@ -22,16 +22,22 @@
 
 게시판·신청 취소 테스트는 [BoardFlowTests.java](src/test/java/com/example/demo/BoardFlowTests.java), 실시간 알림 테스트는 [RealtimeEnrollmentTests.java](src/test/java/com/example/demo/RealtimeEnrollmentTests.java)에 있다.
 
+<a id="week1-2"></a>
+
 ## 1~2주차 - 개발 환경 설정
 
 - JDK 설치하고 Spring Boot 프로젝트 만들기.
 - `DemoApplication`을 실행해서 8080 포트로 접속. `/hello`에서 컨트롤러가 `Model`에 넣은 값을 Thymeleaf로 출력했다.
+
+<a id="week3"></a>
 
 ## 3주차 - 포트폴리오 화면
 
 - TemplateMo의 First Portfolio 템플릿을 가져와 소개, 기술, 프로젝트, 연락처 메뉴를 만들었다.
 - CSS, JS, 이미지, 폰트는 `static`에 넣고 [index.html](src/main/resources/templates/index.html)에서 Thymeleaf로 경로 연결.
 - 웹, AI, 보안, 게임 상세 페이지 추가.
+
+<a id="week4"></a>
 
 ## 4주차 - MySQL 연동
 
@@ -42,6 +48,8 @@
 ```sql
 INSERT INTO testdb (id, name) VALUES (1, '홍길동');
 ```
+
+<a id="week5"></a>
 
 ## 5주차 - 회원가입과 로그인
 
