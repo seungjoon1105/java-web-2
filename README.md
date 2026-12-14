@@ -4,7 +4,23 @@
 
 학번 20220672 · Java 25 · Spring Boot 4.1.1 · MySQL 8
 
-[7주차](#week7) · [9주차](#week9) · [10주차](#week10) · [11주차](#week11) · [12주차](#week12) · [13주차](#week13) · [실행 방법](#실행-방법)
+[주차별 코드 위치](#주차별-코드-위치) · [6주차](#week6) · [7주차](#week7) · [9주차](#week9) · [10주차](#week10) · [11주차](#week11) · [12주차](#week12) · [13주차](#week13) · [실행 방법](#실행-방법)
+
+## 주차별 코드 위치
+
+| 주차 | 주요 기능 | GitHub에서 볼 파일 |
+| --- | --- | --- |
+| 1~2주차 | 프로젝트 설정과 첫 화면 | [pom.xml](pom.xml), [DemoApplication.java](src/main/java/com/example/demo/DemoApplication.java), [DemoController.java](src/main/java/com/example/demo/controller/DemoController.java) |
+| 3~4주차 | 포트폴리오와 MySQL 연동 | [index.html](src/main/resources/templates/index.html), [TestDB.java](src/main/java/com/example/demo/model/domain/TestDB.java), [testdb.html](src/main/resources/templates/testdb.html) |
+| 5~6주차 | 회원가입, 로그인, 권한과 회원 관리 | [SecurityConfig.java](src/main/java/com/example/demo/config/SecurityConfig.java), [MemberService.java](src/main/java/com/example/demo/model/service/MemberService.java), [AdminController.java](src/main/java/com/example/demo/controller/AdminController.java), [관리자 화면](src/main/resources/templates/admin/members.html) |
+| 7주차 | REST API와 JSON 오류 처리 | [MemberApiController.java](src/main/java/com/example/demo/controller/MemberApiController.java), [AdminApiController.java](src/main/java/com/example/demo/controller/AdminApiController.java), [ApiExceptionHandler.java](src/main/java/com/example/demo/controller/ApiExceptionHandler.java) |
+| 9주차 | 게시글 CRUD, 조회수, 내가 쓴 글 | [BoardController.java](src/main/java/com/example/demo/controller/BoardController.java), [PostService.java](src/main/java/com/example/demo/model/service/PostService.java), [게시판 화면](src/main/resources/templates/board) |
+| 10주차 | 페이징, 작성자 검색, 댓글 | [PostRepository.java](src/main/java/com/example/demo/model/repository/PostRepository.java), [CommentService.java](src/main/java/com/example/demo/model/service/CommentService.java), [게시판 목록 화면](src/main/resources/templates/board/list.html) |
+| 11주차 | 포스터, 신청 바구니, 신청·취소 | [FileStore.java](src/main/java/com/example/demo/model/service/FileStore.java), [CartController.java](src/main/java/com/example/demo/controller/CartController.java), [EnrollmentService.java](src/main/java/com/example/demo/model/service/EnrollmentService.java), [11주차 신청 테스트 SQL](11주차_신청테스트.sql) |
+| 12주차 | WebSocket, 신청 취소·댓글 알림 | [WebSocketConfig.java](src/main/java/com/example/demo/config/WebSocketConfig.java), [RealtimeNotifier.java](src/main/java/com/example/demo/model/service/RealtimeNotifier.java), [realtime.js](src/main/resources/static/js/realtime.js) |
+| 13주차 | 선착순 신청 API, 잠금, 중복 방지 | [EnrollmentApiController.java](src/main/java/com/example/demo/controller/EnrollmentApiController.java), [EnrollmentService.java](src/main/java/com/example/demo/model/service/EnrollmentService.java), [Enrollment.java](src/main/java/com/example/demo/model/domain/Enrollment.java), [동시 신청 화면](src/main/resources/static/rush.html), [13주차 동시성 테스트 SQL](13주차_동시성테스트.sql) |
+
+게시판·신청 취소 테스트는 [BoardFlowTests.java](src/test/java/com/example/demo/BoardFlowTests.java), 실시간 알림 테스트는 [RealtimeEnrollmentTests.java](src/test/java/com/example/demo/RealtimeEnrollmentTests.java)에 있다.
 
 ## 1~2주차 - 개발 환경 설정
 
@@ -33,6 +49,8 @@ INSERT INTO testdb (id, name) VALUES (1, '홍길동');
 - 가입할 때 아이디 중복을 검사했다. 가입에 실패하면 입력한 아이디와 이름은 화면에 남겨 뒀다.
 - 로그인 여부에 따라 메뉴를 다르게 표시. 로그아웃은 CSRF 토큰을 넣어 POST로 요청.
 - 연습문제에서 가입할 때 비밀번호 확인값을 검사하고, 로그인 상태 유지에 체크하면 `remember-me` 쿠키로 7일간 로그인을 유지하도록 했다.
+
+<a id="week6"></a>
 
 ## 6주차 - 권한과 회원 관리
 
@@ -155,6 +173,8 @@ UPDATE member SET role = 'ADMIN' WHERE username = 'admin';
 - 연습문제에서 F와 G를 함께 신청할 때 `TreeSet`으로 모집글 번호를 정렬한 뒤 잠갔다. 요청이 F→G와 G→F 순서로 섞여 들어와도 서버에서는 같은 순서로 잠근다.
 
 `/rush.html`에서 30명이 동시에 신청했을 때 정원 1명인 D에 1명, 정원 5명인 E에 5명이 들어갔다. `user01`로 E에 5번 보냈을 때는 1번만 신청됐다. F와 G는 짝수 번째 요청의 순서를 거꾸로 보내도 두 글 모두 30명이 들어갔다. MySQL에서도 화면에 표시된 인원과 실제 신청 건수가 같은지 확인했다.
+
+실험을 확인하려면 서버를 실행하고 위 6주차 안내대로 `admin` 계정을 준비한다. [13주차 동시성 테스트 SQL](13주차_동시성테스트.sql)의 ①·②를 한 번 실행한 뒤, ③에서 모집글 번호를 확인하고 로그인한 상태에서 [동시 신청 실험 화면](http://localhost:8080/rush.html)을 연다.
 
 ### 막혔던 부분
 
