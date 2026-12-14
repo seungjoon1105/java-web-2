@@ -19,11 +19,14 @@ public class BoardController {
 
     @GetMapping // 목록 : GET /board?page=0&keyword=스프링 (누구나)
     public String list(@RequestParam(defaultValue = "0") int page,
-                       @RequestParam(required = false) String keyword, Model model) {
-        Page<Post> posts = postService.findPage(keyword, page);
+                       @RequestParam(required = false) String keyword,
+                       @RequestParam(defaultValue = "all") String type, Model model) {
+        String searchType = "writer".equals(type) ? "writer" : "all";
+        Page<Post> posts = postService.findPage(keyword, searchType, page);
         model.addAttribute("posts", posts.getContent());
         model.addAttribute("page", posts);
         model.addAttribute("keyword", keyword); // 검색창에 검색어 유지, 페이지 링크에도 붙인다
+        model.addAttribute("type", searchType);
         return "board/list";
     }
 
@@ -54,7 +57,7 @@ public class BoardController {
 
     @GetMapping("/{id}") // 상세 : GET /board/3 (누구나)
     public String detail(@PathVariable Long id, Model model) {
-        Post post = postService.findById(id);
+        Post post = postService.read(id);
         model.addAttribute("post", post);
         model.addAttribute("comments", commentService.findByPost(post));
         return "board/detail";

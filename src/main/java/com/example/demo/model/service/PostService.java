@@ -44,11 +44,19 @@ public class PostService {
 
     // [10주차] 단계 2 : 페이지 목록 + 검색 (검색어가 없으면 전체)
     public Page<Post> findPage(String keyword, int page) {
+        return findPage(keyword, "all", page);
+    }
+
+    public Page<Post> findPage(String keyword, String type, int page) {
         PageRequest pageable = PageRequest.of(Math.max(page, 0), PAGE_SIZE, Sort.by(Sort.Direction.DESC, "id"));
         if (keyword == null || keyword.isBlank()) { // 앞이 true면 뒤를 실행하지 않음
             return postRepository.findAll(pageable);
     }
-        return postRepository.search(keyword.trim(), pageable); // 검색 결과도 10개씩
+        String term = keyword.trim();
+        if ("writer".equals(type)) {
+            return postRepository.searchByAuthorName(term, pageable);
+        }
+        return postRepository.search(term, pageable); // 검색 결과도 10개씩
     }
 
     public Page<Post> findMyPage(String username, int page) {
@@ -102,6 +110,13 @@ public class PostService {
         return postRepository.findById(id)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "글이 존재하지 않습니다."));
     }
+
+    @Transactional
+    public Post read(Long id) { // 상세 화면에서만 조회수를 증가시킨다
+        postRepository.incrementViewCount(id);
+        return findById(id);
+    }
+
     public Post findForEdit(Long id) { // 수정 화면에 보여 줄 글 (본인 글만)
         Post post = findById(id);
         checkWriter(post); // ★ 추가

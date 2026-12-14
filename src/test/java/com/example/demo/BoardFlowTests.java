@@ -101,6 +101,58 @@ class BoardFlowTests {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("내가 쓴 글")));
     }
 
+    @Test void detailIncrementsViewsButListAndEditDoNot() throws Exception {
+        Long id = article("조회수 연습", "내용").getId();
+        String detailUrl = "/board/" + id;
+        mvc.perform(get("/board")).andExpect(status().isOk());
+        assertEquals(0, posts.findById(id).orElseThrow().getViewCount());
+
+        for (int expected = 1; expected <= 3; expected++) {
+            mvc.perform(get(detailUrl)).andExpect(status().isOk())
+                    .andExpect(content().string(org.hamcrest.Matchers.containsString("조회 <span>" + expected + "</span>")));
+            assertEquals(expected, posts.findById(id).orElseThrow().getViewCount());
+        }
+
+        var writerSession = session(writer);
+        var editPage = mvc.perform(get(detailUrl + "/edit").session(writerSession))
+                .andExpect(status().isOk()).andReturn();
+        mvc.perform(post(detailUrl + "/edit").session(writerSession)
+                        .param("_csrf", csrf(editPage)).param("title", "조회수 연습 수정").param("content", "내용"))
+                .andExpect(redirectedUrl(detailUrl));
+        assertEquals(3, posts.findById(id).orElseThrow().getViewCount());
+        mvc.perform(get("/board/" + Long.MAX_VALUE)).andExpect(status().isNotFound());
+    }
+
+    @Test void writerSearchUsesDisplayNameAndKeepsFilterAcrossPages() throws Exception {
+        writer.setName("홍길동");
+        for (int i = 1; i <= 11; i++) {
+            article("작성자 검색 결과 " + i, "내용");
+        }
+        Post otherPost = article("홍길이라는 단어가 들어간 다른 사람 글", "내용");
+        otherPost.setAuthor(other);
+        posts.flush();
+
+        var first = mvc.perform(get("/board").param("type", "writer").param("keyword", "홍길"))
+                .andExpect(status().isOk()).andReturn();
+        var firstPage = (org.springframework.data.domain.Page<?>) first.getModelAndView().getModel().get("page");
+        assertEquals(11, firstPage.getTotalElements());
+        assertEquals(10, firstPage.getNumberOfElements());
+        String html = first.getResponse().getContentAsString();
+        assertTrue(html.contains("name=\"type\""));
+        assertTrue(html.contains("page=1&amp;keyword=") && html.contains("&amp;type=writer"));
+        assertFalse(html.contains(otherPost.getTitle()));
+
+        var second = mvc.perform(get("/board").param("type", "writer").param("keyword", "홍길").param("page", "1"))
+                .andExpect(status().isOk()).andReturn();
+        var secondPage = (org.springframework.data.domain.Page<?>) second.getModelAndView().getModel().get("page");
+        assertEquals(11, secondPage.getTotalElements());
+        assertEquals(1, secondPage.getNumberOfElements());
+        assertEquals("작성자 검색 결과 1", ((Post) secondPage.getContent().getFirst()).getTitle());
+
+        mvc.perform(get("/board").param("keyword", "홍길")).andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(otherPost.getTitle())));
+    }
+
     @Test void commentLifecycleEnforcesOwnershipCsrfAndPostRelationship() throws Exception {
         Post p = article("댓글 테스트", "내용");
         var anonymous = mvc.perform(get("/board/" + p.getId())).andExpect(status().isOk()).andReturn();
